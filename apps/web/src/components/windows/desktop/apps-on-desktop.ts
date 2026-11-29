@@ -186,13 +186,13 @@ export let DesktopIcons: DesktopIconData[] = [
   //   Selected: false,
   //   AppComponent: DesktopAppsList.JenniSmpB,
   // },
-  // {
-  //   id: 21,
-  //   Name: "Randomizers",
-  //   IconPath: "Imgs/DesktopApps/Folder.webp",
-  //   Style: {},
-  //   Selected: false,
-  //   AppComponent: DesktopAppsList.Explorer,
-  //   processData: { items: RandomizersFolder },
-  // },
+  {
+    id: 21,
+    Name: "Randomizers",
+    IconPath: "Imgs/DesktopApps/Folder.webp",
+    Style: {},
+    Selected: false,
+    AppComponent: DesktopAppsList.Explorer,
+    processData: { items: RandomizersFolder },
+  },
 ]
