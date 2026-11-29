@@ -41,24 +41,85 @@ function slugify(name: string): string {
     .replace(/^-+|-+$/g, "")
 }
 
-/**
- * The "title" infobox entry's value is a raw HTML fragment (a linked thumbnail
- * followed by the display name) — pull the icon's real (non-thumbnail) URL
- * straight out of its anchor `href`, which Wikia always points at
- * `.../revision/latest?cb=...` regardless of the thumbnail size embedded elsewhere.
- */
-function extractIconUrl(titleValue: string): string | null {
-  const match = titleValue.match(/href="([^"]+_icon\.png[^"]*)"/i)
-  return match ? match[1].replace(/&amp;/g, "&") : null
+type InfoboxImage = { url: string; name: string; alt?: string }
+
+type ImageInfoResponse = {
+  query: {
+    pages: Record<string, { missing?: string; imageinfo?: { url: string }[] }>
+  }
 }
 
-function extractFullArtUrl(
-  images: { url: string; name: string; alt?: string }[],
-): string | null {
+/**
+ * Established agents' infoboxes follow a fixed convention (`<Name>_icon.png` in
+ * the title slot, `<Name> Artwork Full.png` with alt "Artwork" in the gallery).
+ * Brand-new agents' pages are often only half-filled for weeks — e.g. Hush's
+ * title slot showed `Hush's_Portrait.png` and its gallery's only image was
+ * `HushCosplayGuideImageartwork.png` with no alt, so strict matching found
+ * nothing even though `File:Hush icon.png` already existed on the wiki. Each
+ * extractor below therefore tries the convention first, then progressively
+ * looser fallbacks; a later sync replaces the fallback once the page catches up.
+ */
+
+/** The "title" entry is an HTML fragment; its anchor `href` is the full-size `.../revision/latest?cb=...` file. */
+function extractTitleImageUrls(titleValue: string): string[] {
+  return [...titleValue.matchAll(/href="([^"]+)"/gi)]
+    .map((match) => match[1].replace(/&amp;/g, "&"))
+    .filter((url) => url.includes("static.wikia.nocookie.net"))
+}
+
+/** Gallery entries that are infobox decoration, not character art. */
+const NON_ART_IMAGE = /background text|theme text|email id|portrait/i
+
+function extractStrictFullArtUrl(images: InfoboxImage[]): string | null {
   const byAlt = images.find((image) => image.alt?.toLowerCase() === "artwork")
   if (byAlt) return byAlt.url
   const byName = images.find((image) => /artwork.?full/i.test(image.name))
   return byName?.url ?? null
+}
+
+function extractLooseFullArtUrl(images: InfoboxImage[]): string | null {
+  const anyArtwork = images.find((image) => /artwork/i.test(image.name))
+  if (anyArtwork) return anyArtwork.url
+  const firstArt = images.find(
+    (image) => !NON_ART_IMAGE.test(image.name) && !NON_ART_IMAGE.test(image.alt ?? ""),
+  )
+  return firstArt?.url ?? null
+}
+
+/** Resolves a conventional file name (e.g. `Hush icon.png`) to its URL, even when the infobox doesn't link it. */
+async function lookupFileUrl(fileName: string): Promise<string | null> {
+  try {
+    const { data } = await axios.get<ImageInfoResponse>(API_BASE, {
+      params: {
+        action: "query",
+        titles: `File:${fileName}`,
+        prop: "imageinfo",
+        iiprop: "url",
+        format: "json",
+      },
+      headers: API_HEADERS,
+      timeout: 15000,
+    })
+    const page = Object.values(data.query.pages)[0]
+    if (!page || page.missing !== undefined) return null
+    return page.imageinfo?.[0]?.url ?? null
+  } catch {
+    return null
+  }
+}
+
+async function resolveIconUrl(pageTitle: string, titleImageUrls: string[]): Promise<string | null> {
+  const conventional = titleImageUrls.find((url) => /_icon\.png/i.test(url))
+  if (conventional) return conventional
+  return (await lookupFileUrl(`${pageTitle} icon.png`)) ?? titleImageUrls[0] ?? null
+}
+
+async function resolveFullArtUrl(pageTitle: string, images: InfoboxImage[]): Promise<string | null> {
+  return (
+    extractStrictFullArtUrl(images) ??
+    (await lookupFileUrl(`${pageTitle} Artwork Full.png`)) ??
+    extractLooseFullArtUrl(images)
+  )
 }
 
 /**
@@ -116,14 +177,19 @@ export async function scrapeAgentList(): Promise<ScrapedAgent[]> {
       const titleEntry = entries.find((entry) => entry.type === "title")
       const imageEntry = entries.find((entry) => entry.type === "image")
 
-      const iconUrl = titleEntry
-        ? extractIconUrl((titleEntry.data as { value: string }).value)
-        : null
-      const fullArtUrl = imageEntry
-        ? extractFullArtUrl(
-            imageEntry.data as { url: string; name: string; alt?: string }[],
-          )
-        : null
+      const titleImageUrls = titleEntry
+        ? extractTitleImageUrls((titleEntry.data as { value: string }).value)
+        : []
+      const galleryImages = imageEntry ? (imageEntry.data as InfoboxImage[]) : []
+
+      const iconUrl = await resolveIconUrl(title, titleImageUrls)
+      const fullArtUrl = await resolveFullArtUrl(title, galleryImages)
+
+      if (!iconUrl || !fullArtUrl) {
+        console.warn(
+          `[valorant agents] "${title}": icon=${iconUrl ? "ok" : "missing"}, fullArt=${fullArtUrl ? "ok" : "missing"} on the wiki`,
+        )
+      }
 
       agents.push({ slug: slugify(displayName), name: displayName, iconUrl, fullArtUrl })
 
