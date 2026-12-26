@@ -18,6 +18,7 @@ const getValorantActivePlayers = publicProcedure.query(async ({ ctx }) => {
       skillLevel: getRankPeakSkillLevel(player.rank),
     },
     skillLevel: player.skillLevel,
+    canBeCaptain: player.canBeCaptain,
     mainAgent: player.mainAgent,
   }))
 })

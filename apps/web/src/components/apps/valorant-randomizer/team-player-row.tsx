@@ -2,6 +2,7 @@ import { useState } from "react"
 import { motion } from "framer-motion"
 import { getRankIconUrl } from "./rank-icons"
 import { agentFullArtUrl } from "./image-urls"
+import { CrownIcon } from "@/components/ui/icons"
 import type { ValorantPlayer } from "./types"
 
 /**
@@ -38,11 +39,16 @@ function hideOnError(event: React.SyntheticEvent<HTMLImageElement>) {
 
 type TeamPlayerRowProps = {
   player: ValorantPlayer
+  isCaptain?: boolean
   /** Seconds to wait before the agent art punches in — should land after the row itself has slid into view. */
   revealDelaySeconds?: number
 }
 
-function TeamPlayerRow({ player, revealDelaySeconds = 0 }: TeamPlayerRowProps) {
+function TeamPlayerRow({
+  player,
+  isCaptain = false,
+  revealDelaySeconds = 0,
+}: TeamPlayerRowProps) {
   const [bannerFailed, setBannerFailed] = useState(false)
   const rankIcon = getRankIconUrl(player.peakRank.label)
   const mainAgent = player.mainAgent ?? null
@@ -155,6 +161,12 @@ function TeamPlayerRow({ player, revealDelaySeconds = 0 }: TeamPlayerRowProps) {
         <p className="truncate font-jockey-one text-xl tracking-wide text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.8)]">
           {player.name}
         </p>
+        {isCaptain ? (
+          <p className="flex items-center gap-1 text-xs font-semibold tracking-wide text-ctp-yellow uppercase drop-shadow-[0_1px_3px_rgba(0,0,0,0.8)]">
+            <CrownIcon className="size-3.5" />
+            Captain
+          </p>
+        ) : null}
       </div>
       <div className="relative h-11 w-11 shrink-0 overflow-hidden drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)]">
         <img

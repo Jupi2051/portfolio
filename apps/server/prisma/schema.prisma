@@ -130,6 +130,8 @@ model RivalsPlayer {
 
   /** Overall skill weight (0-1) used by the frontend balancer. */
   skillLevel Float @default(0.5)
+  /** Whether this player may be picked as their team's captain. */
+  canBeCaptain Boolean @default(false)
   /** Exactly 3 entries `{ role: 0|1|2, weight: 0-1 }`, ordered by role preference (best first). */
   roleSkills Json
 
@@ -236,6 +238,8 @@ model ValorantPlayer {
 
   /** Overall skill weight (0-1) used by the frontend balancer. */
   skillLevel Float @default(0.5)
+  /** Whether this player may be picked as their team's captain. */
+  canBeCaptain Boolean @default(false)
 
   isActive Boolean @default(false)
   order    Int     @default(0)

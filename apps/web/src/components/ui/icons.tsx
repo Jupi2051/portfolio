@@ -106,6 +106,12 @@ export const RefreshIcon = (props: IconProps) => (
   </svg>
 )
 
+export const CrownIcon = (props: IconProps) => (
+  <svg viewBox="0 0 24 24" strokeWidth={2} {...strokeDefaults} {...props}>
+    <path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 12H5z" />
+  </svg>
+)
+
 export const StarIcon = (props: IconProps) => (
   <svg viewBox="0 0 24 24" strokeWidth={2} {...strokeDefaults} {...props}>
     <path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z" />

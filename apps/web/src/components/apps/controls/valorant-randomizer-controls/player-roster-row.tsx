@@ -1,7 +1,7 @@
 import { useDraggable } from "@dnd-kit/core"
 import cn from "classnames"
 import { getRankIconUrl } from "@/components/apps/valorant-randomizer/rank-icons"
-import { CheckIcon, GripIcon } from "@/components/ui/icons"
+import { CheckIcon, CrownIcon, GripIcon } from "@/components/ui/icons"
 import { valorantPlayerAvatarUrl } from "./image-urls"
 import type { ValorantPlayerRow } from "./types"
 
@@ -10,6 +10,7 @@ type Props = {
   expanded: boolean
   onToggleExpand: () => void
   onToggleActive: (isActive: boolean) => void
+  onToggleCaptain: (canBeCaptain: boolean) => void
   canActivate: boolean
   disabled?: boolean
 }
@@ -20,6 +21,7 @@ export default function PlayerRosterRow({
   expanded,
   onToggleExpand,
   onToggleActive,
+  onToggleCaptain,
   canActivate,
   disabled,
 }: Props) {
@@ -91,6 +93,22 @@ export default function PlayerRosterRow({
           {skill.toFixed(2)}
         </span>
       </div>
+      {player.isActive && (
+        <button
+          type="button"
+          onClick={() => onToggleCaptain(!player.canBeCaptain)}
+          disabled={disabled}
+          aria-pressed={player.canBeCaptain}
+          aria-label="Can be team captain"
+          title={player.canBeCaptain ? "Can be team captain" : "Allow as team captain"}
+          className={cn(
+            "flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors duration-150 ease-out-strong hover:bg-white/8 disabled:cursor-not-allowed disabled:opacity-50",
+            player.canBeCaptain ? "text-ctp-yellow" : "text-white/25 hover:text-haze",
+          )}
+        >
+          <CrownIcon className="size-4" />
+        </button>
+      )}
       <label
         className={cn(
           "flex size-4.5 shrink-0 items-center justify-center rounded-[5px] transition-colors duration-150 ease-out-strong",

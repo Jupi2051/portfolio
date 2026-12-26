@@ -33,6 +33,8 @@ export type RivalsPlayer = {
   peakRank: PeakRank
   /** Overall player skill (0–1), used for team balance. */
   skillLevel: number
+  /** Whether this player may be picked as their team's captain. */
+  canBeCaptain: boolean
   /** Best role first; weight is comfort on that role (display / assignment only). */
   roleSkills: [RoleSkill, RoleSkill, RoleSkill]
   mainHero?: RivalsMainHero | null
@@ -47,6 +49,8 @@ export type AssignedPlayer = {
 
 export type BalancedTeam = {
   players: AssignedPlayer[]
+  /** Null when nobody on the team is eligible. */
+  captainId?: string | null
   totalSkill: number
   rolePreferencePenalty: number
 }

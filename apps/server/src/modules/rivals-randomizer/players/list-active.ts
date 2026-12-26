@@ -19,6 +19,7 @@ const getRivalsActivePlayers = publicProcedure.query(async ({ ctx }) => {
       skillLevel: getRankPeakSkillLevel(player.rank),
     },
     skillLevel: player.skillLevel,
+    canBeCaptain: player.canBeCaptain,
     roleSkills: player.roleSkills as unknown as RoleSkillEntry[],
     mainHero: player.mainHero,
   }))

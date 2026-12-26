@@ -20,6 +20,8 @@ export type ValorantPlayer = {
   peakRank: PeakRank
   /** Overall player skill (0–1), used for team balance. */
   skillLevel: number
+  /** Whether this player may be picked as their team's captain. */
+  canBeCaptain: boolean
   /** No role system — skill + pairing constraints only. */
   mainAgent?: ValorantAgent | null
 }
@@ -31,6 +33,8 @@ export type AssignedPlayer = {
 
 export type BalancedTeam = {
   players: AssignedPlayer[]
+  /** Null when nobody on the team is eligible. */
+  captainId?: string | null
   totalSkill: number
 }
 

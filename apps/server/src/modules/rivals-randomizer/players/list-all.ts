@@ -18,6 +18,7 @@ const getRivalsAllPlayers = protectedProcedure.query(async ({ ctx }) => {
     rank: player.rank,
     rankLabel: getRankLabel(player.rank),
     skillLevel: player.skillLevel,
+    canBeCaptain: player.canBeCaptain,
     roleSkills: player.roleSkills as unknown as RoleSkillEntry[],
     mainHero: player.mainHero,
     isActive: player.isActive,

@@ -26,6 +26,7 @@ type TeamRosterProps = {
   name: string
   teamSide: TeamSide
   entries: AssignedPlayer[]
+  captainId?: string | null
   revealKey: number
   onLastRowComplete?: () => void
   accentClass: string
@@ -35,6 +36,7 @@ function TeamRoster({
   name,
   teamSide,
   entries,
+  captainId,
   revealKey,
   onLastRowComplete,
   accentClass,
@@ -75,6 +77,7 @@ function TeamRoster({
             >
               <TeamPlayerRow
                 player={entry.player}
+                isCaptain={entry.player.id === captainId}
                 revealDelaySeconds={index * ROW_STAGGER_SECONDS + ROW_DURATION_SECONDS}
               />
             </motion.li>
@@ -113,6 +116,7 @@ export function TeamRosterReveal({
         name="Team A"
         teamSide="A"
         entries={teamAEntries}
+        captainId={teamA.captainId}
         revealKey={revealKey}
         onLastRowComplete={onRevealComplete}
         accentClass="border-ctp-blue bg-ctp-blue/10"
@@ -121,6 +125,7 @@ export function TeamRosterReveal({
         name="Team B"
         teamSide="B"
         entries={teamBEntries}
+        captainId={teamB.captainId}
         revealKey={revealKey}
         onLastRowComplete={onRevealComplete}
         accentClass="border-ctp-red bg-ctp-red/10"

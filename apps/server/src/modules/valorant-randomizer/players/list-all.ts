@@ -19,6 +19,7 @@ const getValorantAllPlayers = protectedProcedure.query(async ({ ctx }) => {
     rank: player.rank,
     rankLabel: getRankLabel(player.rank),
     skillLevel: player.skillLevel,
+    canBeCaptain: player.canBeCaptain,
     mainAgent: player.mainAgent,
     isActive: player.isActive,
     order: player.order,

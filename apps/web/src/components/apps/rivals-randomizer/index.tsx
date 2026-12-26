@@ -5,6 +5,7 @@ import { DEFAULT_BALANCING_SETTINGS, useRivalsBalancingSettings } from "./settin
 import { TeamRosterReveal } from "./team-roster"
 import { generateBalancedTeams } from "./team-balancer"
 import RandomizeButton from "./randomize-button"
+import { assignCaptains } from "@/lib/team-captain"
 import type { TeamSplitResult } from "./types"
 
 const REQUIRED_PLAYER_COUNT = 12
@@ -27,10 +28,12 @@ function RivalsRandomizer() {
     if (isRevealing || !hasFullRoster) return
 
     setResult(
-      generateBalancedTeams(
-        players,
-        constraints ?? EMPTY_CONSTRAINTS,
-        balancingSettings ?? DEFAULT_BALANCING_SETTINGS,
+      assignCaptains(
+        generateBalancedTeams(
+          players,
+          constraints ?? EMPTY_CONSTRAINTS,
+          balancingSettings ?? DEFAULT_BALANCING_SETTINGS,
+        ),
       ),
     )
     setRevealKey((current) => current + 1)

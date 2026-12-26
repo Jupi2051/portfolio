@@ -17,6 +17,7 @@ export function useRivalsPlayers() {
     banner: playerBannerUrl(player.id),
     peakRank: player.peakRank,
     skillLevel: player.skillLevel,
+    canBeCaptain: player.canBeCaptain,
     roleSkills: player.roleSkills as [RoleSkill, RoleSkill, RoleSkill],
     mainHero: player.mainHero,
   }))

@@ -14,6 +14,7 @@ const updateRivalsPlayer = protectedProcedure
       mainHeroId: z.string().nullable().optional(),
       skillLevel: z.number().min(0).max(1).optional(),
       roleSkills: roleSkillsSchema.optional(),
+      canBeCaptain: z.boolean().optional(),
       isActive: z.boolean().optional(),
       order: z.number().int().optional(),
     }),

@@ -113,6 +113,9 @@ export default function PlayersTab() {
             setExpandedId((current) => (current === player.id ? null : player.id))
           }
           onToggleActive={(isActive) => setActive(player, isActive)}
+          onToggleCaptain={(canBeCaptain) =>
+            updatePlayer.mutate({ id: player.id, canBeCaptain })
+          }
           canActivate={canActivate}
           disabled={updatePlayer.isPending}
         />

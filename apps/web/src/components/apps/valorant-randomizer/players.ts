@@ -17,6 +17,7 @@ export function useValorantPlayers() {
     banner: playerBannerUrl(player.id),
     peakRank: player.peakRank,
     skillLevel: player.skillLevel,
+    canBeCaptain: player.canBeCaptain,
     mainAgent: player.mainAgent,
   }))
 

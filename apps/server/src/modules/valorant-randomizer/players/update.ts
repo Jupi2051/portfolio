@@ -12,6 +12,7 @@ const updateValorantPlayer = protectedProcedure
       rank: z.enum(VALORANT_RANK_ORDER).optional(),
       mainAgentId: z.string().nullable().optional(),
       skillLevel: z.number().min(0).max(1).optional(),
+      canBeCaptain: z.boolean().optional(),
       isActive: z.boolean().optional(),
       order: z.number().int().optional(),
     }),
